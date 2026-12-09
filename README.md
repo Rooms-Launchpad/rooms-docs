@@ -6,16 +6,16 @@ Rooms is a Solana protocol for community-funded token launches, token allocation
 
 Program: `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`
 IDL program version: `1.0.0` · Anchor IDL specification: `0.1.0`
-Updated: **26 November 2026**.
+Updated: **9 December 2026**.
 
-The canonical interface is [idl/rooms.json](./idl/rooms.json), with its generated TypeScript type at [idl/rooms.ts](./idl/rooms.ts). It contains 49 instructions and 33 event definitions, including two Jupiter vault entries whose execution is disabled on Devnet. [Historical V1 changelog](./changelog/CHANGELOG.md) records the earlier interface.
+The canonical interface is [idl/rooms.json](./idl/rooms.json), with its generated TypeScript type at [idl/rooms.ts](./idl/rooms.ts). It contains 52 instructions and 36 event definitions, including two Jupiter vault entries whose execution is disabled on Devnet. [Historical V1 changelog](./changelog/CHANGELOG.md) records the earlier interface.
 
 | Network | Program address | Interface status |
 | --- | --- | --- |
 | Devnet | `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms` | Deployed and matches the published IDL. Equal-room reward freezing supports closed associated token accounts. Raydium launch permission is present as of 29 October 2026. |
 | Mainnet | — | This program/interface is not deployed on mainnet. |
 
-The canonical IDL targets the current Devnet deployment, including Devnet Raydium CPMM config 6. Account layouts and PDA seeds are unchanged by the CPI-only upgrade, so accounts already created under this program address remain compatible. It does not describe accounts belonging to retired program IDs; those accounts are not migrated to this program.
+The canonical IDL targets the current Devnet deployment, including Devnet Raydium CPMM config 6. Existing vault, ledger, and trade accounts retain their layouts and PDA addresses. Trading Rules v2 adds separate rules and lot accounts. It does not describe accounts belonging to retired program IDs; those accounts are not migrated to this program.
 
 ## Protocol model
 
@@ -25,13 +25,13 @@ The IDL defines room types `Open`, `AccessCode`, `Riddle` and `Approval`. Open r
 
 `freeze_rewards` requires the Rooms authority and applies to contributors in finalized Equal rooms, with the creator exempt. It checks one token account against half the contributor's allocation, rounded down. Initialized accounts must belong to the contributor and match the room mint. A closed canonical Token-2022 associated address counts as zero when it is System-owned and has empty data, including when it holds native SOL. Previously earned rewards remain claimable after a freeze.
 
-Team fee rewards and team trading funds use separate vaults. Trading participation is a per-member flag. Free SOL belongs to each trader and can only be paid to their recorded wallet. Every buy takes the same fraction of eligible free balances, using integer largest-remainder allocation. Position parts stay fixed; subsequent deposits do not gain ownership of earlier trades. Sales credit the original owners in those fixed proportions.
+Team fee rewards and team trading funds use separate vaults. Every buy takes the same fraction of eligible traders' free balances, with indivisible lamports assigned by largest remainder and then by lower ledger slot. The opener must be a current trader with positive free balance.
 
-The default trade limit is 2000 bps (20%), with a program-enforced range of 100–5000 bps (1–50%), checked at execution. Up to 16 positions may be open, with 50 ledger slots. Only an eligible opener or the owner can sell a position. Switching a trader off or removing a member is blocked while their money is in an open position. Owner transfer requires both owners' signatures and does not transfer balances or enable a trader flag.
+The owner sets the trade limit (default 2000 bps, range 100–5000), invested cap (default 6000 bps, range 1000–10000), and maximum quote slippage (default 500 bps, range 100–1500). Remaining open-lot cost basis determines invested capital. The program applies the trade limit and invested cap to each buy. A cap decrease or withdrawal can leave the vault above its cap, which blocks subsequent buys until sufficient headroom exists.
 
-On Devnet, the current governance owner or an admin may set trader flags and the trade limit using their own `actor` signature, provided they remain on the team roster. Trader status alone does not grant these permissions. Manual vault initialization and admin-role changes remain owner-only; the separate authority-funded automatic initialization creates only an empty vault. Ownership transfer still requires both owners to sign. These permissions apply to the current Devnet program.
+Any current trader can submit a team sale. Any lot owner can sell up to their own remaining tokens. Team sales allocate tokens by each owner's remaining token share. Net proceeds follow the number of tokens each owner sold and are credited to their free balance. An own sale leaves the other owners' parts unchanged. The owner controls trader permissions. A trader cannot be disabled while they own an open position.
 
-On Devnet, vault token trading routes through the Rooms PumpSwap or Raydium swap instruction and accepts supported Rooms-launched tokens with canonical route accounts. Swap minimum outputs are mandatory. Launch rewards enter trading balances through the claimant's explicit `commit_rewards_to_vault`, sharing the same claim checkpoint as a wallet claim. Jupiter vault trading is disabled on Devnet.
+On Devnet, vault token trading routes through the Rooms PumpSwap or Raydium swap instruction and accepts supported Rooms-launched tokens with canonical route accounts. Clients pass a fresh quote's absolute minimum output and the expected vault revision. The client applies the configured slippage ceiling when quoting. The program validates actual output against the signed minimum and rejects stale revisions. Launch rewards enter trading balances through the claimant's explicit `commit_rewards_to_vault`, sharing the same claim checkpoint as a wallet claim. Jupiter vault trading is disabled on Devnet.
 
 **Vault presales are disabled.** Their instruction/account definitions are present in the IDL, but entry and the complete allocation/refund lifecycle are not enabled.
 
@@ -118,17 +118,20 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 | `vault_init_automatic` | Configured Rooms authority creates an empty vault for the existing governance owner; defaults to 20% and owner participation. Cannot reinitialize existing vaults. |
 | `vault_set_admin` | Update a team admin flag under owner authority. |
 | `vault_transfer_owner` | Transfer ownership with signatures from both owners; balances and trader flags remain unchanged. |
-| `vault_set_trade_limit` | Current team owner/admin signs to set the immediate vault-wide trade limit from 100 to 5000 basis points. |
-| `vault_set_trader` | Current team owner/admin signs to enable a member as trader, or pay out to the recorded wallet and disable a trader with no open positions. |
+| `vault_migrate_rules` | Initialize the vault rules and derive invested cost from the complete list of open trades, ordered by trade ID. A signer pays for the new account. |
+| `vault_set_rule` | The owner sets the invested cap or maximum quote slippage. |
+| `vault_set_trade_limit` | The owner sets the immediate vault-wide trade limit from 100 to 5000 basis points. |
+| `vault_set_trader` | The owner enables a member or disables a trader with no open positions. A disabled trader can still withdraw their own free balance. |
 | `vault_deposit` | Deposit the trader's own SOL into their free balance. |
-| `vault_withdraw` | Withdraw only the trader's own free balance to their recorded wallet. |
-| `vault_buy` | Open a proportional position in a Rooms-launched token through an allowed direct swap route. |
-| `vault_sell` | Partially or fully sell a position as its eligible opener or the owner; distribute net proceeds by fixed parts. |
+| `vault_withdraw` | Withdraw the signer's own free balance to their recorded wallet. |
+| `vault_buy` | Open a proportional position in a Rooms-launched token through an allowed direct swap route, using the expected vault revision. |
+| `vault_sell` | Sell from the whole team lot or the signer’s own part using the expected vault revision. Credit net proceeds by tokens sold. |
 | `vault_buy_jupiter`, `vault_sell_jupiter` | Jupiter ExactIn vault trade ABI. Execution is disabled on Devnet. |
-| `vault_exit` | Atomically pay a member's free balance and remove them, rejecting open positions and owner departure. |
+| `vault_exit` | Remove a member with no open positions. Paying out a free balance requires that wallet's signature. Owners must transfer ownership before leaving. |
 | `commit_rewards_to_vault` | Commit the signer's whole eligible claim for a room into their own free balance using shared claim accounting. |
 | `vault_acknowledge_trade` | Acknowledge indexing of a closed trade under Rooms authority before account reclamation. |
 | `vault_close_trade_account` | Reclaim an acknowledged, closed trade account's rent to its original payer. |
+| `vault_close_lot_account` | Reclaim a fully sold lot account’s rent to its recorded payer. |
 | `vault_enter_presale` | Reserved ABI; vault presale entry is disabled in this release. |
 | `vault_settle_presale` | Reserved settlement ABI; the vault presale lifecycle is not enabled in this release. |
 
@@ -152,21 +155,21 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 
 ## Account and event definitions
 
-The IDL includes `Escrow`, `GlobalConfig`, `ReferralClaim`, `Room`, `RoomAccess`, `RoomTeam`, `RoomUser`, `Team`, `TeamGovernance`, `TradingVault`, `VaultLedger`, `VaultPresalePosition`, `VaultTrade`. System-owned SOL vaults and authority PDAs are supplied as instructed by the account definitions; their native SOL is not an Anchor account struct.
+The IDL includes `Escrow`, `GlobalConfig`, `ReferralClaim`, `Room`, `RoomAccess`, `RoomTeam`, `RoomUser`, `Team`, `TeamGovernance`, `TradingVault`, `VaultLedger`, `VaultLot`, `VaultPresalePosition`, `VaultRules`, `VaultTrade`. System-owned SOL vaults and authority PDAs are supplied as instructed by the account definitions; their native SOL is not an Anchor account struct.
 
 Events expose contributions, launches, swaps, reward collection/claims, referral claims, escrow transitions, authority/governance changes and trading-vault activity. Their exact fields and the program error codes are defined in the IDL. `Airdrop` remains an event definition only: `airdrop_tokens` does not emit it, including on successful distribution. Disabled presale definitions do not imply an available event-producing lifecycle.
 
 ### CPI event instructions
 
-The interface has 49 canonical instruction names. The former `_v2` entrypoints and legacy log-only event handlers are removed. The 36 instruction definitions below include the CPI account envelope. Account data layouts and PDA seeds remain compatible with the previous CPI interface.
+The interface has 52 canonical instruction names. The former `_v2` entrypoints and legacy log-only event handlers are removed. The 38 instruction definitions below include the CPI account envelope. Account data layouts and PDA seeds remain compatible with the previous CPI interface.
 
-Events use authenticated Rooms self-CPI inner instructions. There is no duplicate `Program data:` log event or log fallback; event-emission failure propagates as an instruction failure. The 13 other instruction interfaces remain unchanged.
+Events use authenticated Rooms self-CPI inner instructions. There is no duplicate `Program data:` log event or log fallback; event-emission failure propagates as an instruction failure. The other 14 instruction interfaces omit the event envelope.
 
 | Instructions | CPI event availability |
 | --- | --- |
 | `create_room`, `increase_contribution`, `decrease_contribution`, `finalize_pump`, `finalize_raydium`, `migrate_pump_pool`, `seal_room_team` | Enabled. |
 | `swap_raydium`, `collect_pump_fees`, `collect_raydium_fees`, `claim_rewards`, `freeze_rewards`, `commit_rewards_to_vault` | Enabled. |
-| `vault_init`, `vault_init_automatic`, `vault_set_admin`, `vault_transfer_owner`, `vault_set_trade_limit`, `vault_set_trader`, `vault_deposit`, `vault_withdraw`, `vault_buy`, `vault_sell`, `vault_exit` | Enabled. |
+| `vault_init`, `vault_init_automatic`, `vault_set_admin`, `vault_transfer_owner`, `vault_set_trade_limit`, `vault_set_trader`, `vault_deposit`, `vault_withdraw`, `vault_buy`, `vault_sell`, `vault_exit`, `vault_migrate_rules`, `vault_set_rule` | Enabled. |
 | `vault_buy_jupiter`, `vault_sell_jupiter` | Present in the IDL. Execution is disabled on Devnet. |
 | `rotate_rooms_authority`, `migrate_team_authority`, `claim_referral` | Enabled. |
 | `begin_escrow`, `approve_escrow`, `reject_escrow`, `withdraw_escrow`, `claim_escrow` | Enabled. |
@@ -178,7 +181,7 @@ Event-enabled instructions group their original accounts under `base` and append
 
 For `vault_buy` and `vault_sell`, the Raydium remaining-account route is the flattened canonical `swap_raydium` account list: 22 metas, including its two event accounts. The Pump route remains 29 metas. The old 20-meta Raydium route is no longer accepted.
 
-This is a breaking instruction-account change. Existing callers must use the current IDL and account lists. Calls using removed suffixed discriminators or old log-only account lists fail. Rebuild cached unsigned transactions and collect fresh signatures; do not edit signed transaction bytes.
+Trading Rules v2 changes the vault buy and sell instruction data and account lists. `VaultTradeSoldV2` reports the selling signer, scope, new revision, and each owner’s post-sell tokens, remaining cost basis, and free balance. `VaultRuleChanged` reports the changed setting and old and new values. Existing callers must use the current IDL and account lists. Calls using removed suffixed discriminators or old log-only account lists fail. Rebuild cached unsigned transactions and collect fresh signatures; do not edit signed transaction bytes.
 
 CPI event instruction data is Anchor's event envelope: the eight bytes `e4 45 a5 2e 51 cb 9a 1d`, followed by the event's eight-byte discriminator and its Borsh fields. Decode these fields using the canonical IDL. Transaction instruction/inner-instruction metadata is sufficient for this payload; a log-only Anchor event subscription does not receive these Rooms events. An IDL update alone does not update an existing log subscription or add the required accounts to a previously built transaction.
 
