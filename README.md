@@ -4,11 +4,11 @@ Rooms supports community-funded token launches, trading, rewards, team vaults an
 
 ## Current interface
 
-The [JSON IDL](./idl/rooms.json) defines 111 instructions, 27 account types and 66 events. Use the [generated TypeScript type](./idl/rooms.ts) with that same JSON. Both use program version `1.0.0` and Anchor IDL specification `0.1.0`. The version alone does not identify the release.
+The [JSON IDL](./idl/rooms.json) defines 105 instructions, 27 account types and 63 events. Use the [generated TypeScript type](./idl/rooms.ts) with that same JSON. Both use program version `1.0.0` and Anchor IDL specification `0.1.0`. The version alone does not identify the release.
 
 | Network | Status as of 28 December 2026 |
 | --- | --- |
-| Devnet | [Rooms program](https://explorer.solana.com/address/TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms?cluster=devnet) at `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`, upgraded at slot 536348560. The published IDL matches the deployed interface. |
+| Devnet | [Rooms program](https://explorer.solana.com/address/TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms?cluster=devnet) at `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`, upgraded at slot 538062812. The published IDL matches the deployed interface. |
 | Mainnet | This release is Devnet only. |
 
 The [historical changelog](./changelog/CHANGELOG.md) describes earlier deployments. Use the current IDL for account order, signer requirements, instruction arguments and event layouts.
@@ -59,10 +59,6 @@ Trading custody is separate from team rewards. Trade instructions check the expe
 | Enter with rent reimbursement | `enter_quote_vault_presale_with_rent_reimbursement`, `enter_quote_vault_presale_with_admission_and_rent_reimbursement`, `enter_quote_vault_presale_with_proof_and_rent_reimbursement` |
 | Settle a position | `settle_quote_vault_presale`, `settle_quote_vault_presale_with_rent_reimbursement` |
 
-### Retired routes
-
-New Pump and PumpSwap entries are rejected. The IDL retains `sell_quote_vault_pump_trade`, `sell_quote_vault_pump_trade_with_reimbursement` and `collect_quote_pump_fees` for existing positions. An instruction in the IDL does not guarantee a supported route.
-
 ## Teams and authority
 
 Use `create_team`, `add_team_member` and `remove_team_member` for the persistent roster. Keep the roster separate from a sale’s recorded reward beneficiaries. Changes to the roster do not rewrite earned rewards. The trading ledger and governance accounts protect existing balances when removing a member.
@@ -81,12 +77,17 @@ Read `QuotePresaleDeposited` and `QuotePresaleRefunded` in execution order. The 
 
 ## Existing positions
 
-The Devnet IDL also describes older accounts. Its unqualified instructions are distinct operations, never aliases for the USDC instructions. At slot 536348560 the older Raydium entry points were still executable. Use the USDC instructions above for new activity. Jupiter vault execution and `vault_enter_presale` are disabled on Devnet.
+Use the USDC instructions above for new activity. The following historical instructions remain in the IDL but reject new activity on Devnet. They are not aliases for the USDC instructions.
+
+- Room funding is disabled through `create_room` and `increase_contribution`.
+- Escrow funding is disabled through `begin_escrow`.
+- Vault setup, deposits and purchases are disabled through `vault_init`, `vault_init_automatic`, `vault_deposit`, `vault_buy`, `vault_buy_jupiter` and `vault_enter_presale`.
+- `swap_raydium` accepts sales only. Jupiter vault execution is disabled. Reserved enum values preserve historical account layouts and cannot select a launch venue.
 
 | Existing account | Settlement |
 | --- | --- |
 | Room | Use `decrease_contribution` for eligible refunds. For finalized rooms use `airdrop_tokens` for allocations and `claim_rewards` for earned rewards. |
-| Trade | Use the matching venue and a signed minimum output. Existing team positions use `vault_sell`, `vault_withdraw` and `vault_exit`. |
+| Trade | Use Raydium and a signed minimum output. Existing team positions use `vault_sell`, `vault_withdraw` and `vault_exit`. |
 | Escrow | Keep the original sender, recipient and status. Use `approve_escrow`, `reject_escrow`, `withdraw_escrow` or `claim_escrow` as appropriate. |
 | Referral | Redeem the original entitlement with `claim_referral`. |
 
