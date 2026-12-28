@@ -1,41 +1,77 @@
 # Rooms Protocol V1
 
-Rooms is a Solana protocol for community-funded token launches, token allocation, trading fee rewards, team custody and SOL escrow.
+Rooms supports community-funded token launches, trading, rewards, team vaults and escrow on Solana. New Rooms presales use USDC and launch on Raydium CPMM.
 
 ## Current interface
 
-Program: `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`
-IDL program version: `1.0.0` · Anchor IDL specification: `0.1.0`
-Updated: **9 December 2026**.
+The [JSON IDL](./idl/rooms.json) defines 111 instructions, 27 account types and 66 events. Use the [generated TypeScript type](./idl/rooms.ts) with that same JSON. Both use program version `1.0.0` and Anchor IDL specification `0.1.0`. The version alone does not identify the release.
 
-The canonical interface is [idl/rooms.json](./idl/rooms.json), with its generated TypeScript type at [idl/rooms.ts](./idl/rooms.ts). It contains 52 instructions and 36 event definitions, including two Jupiter vault entries whose execution is disabled on Devnet. [Historical V1 changelog](./changelog/CHANGELOG.md) records the earlier interface.
+| Network | Status as of 28 December 2026 |
+| --- | --- |
+| Devnet | [Rooms program](https://explorer.solana.com/address/TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms?cluster=devnet) at `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`, upgraded at slot 536348560. The published IDL matches the deployed interface. |
+| Mainnet | This release is Devnet only. |
 
-| Network | Program address | Interface status |
-| --- | --- | --- |
-| Devnet | `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms` | Deployed and matches the published IDL. Equal-room reward freezing supports closed associated token accounts. Raydium launch permission is present as of 29 October 2026. |
-| Mainnet | — | This program/interface is not deployed on mainnet. |
+The [historical changelog](./changelog/CHANGELOG.md) describes earlier deployments. Use the current IDL for account order, signer requirements, instruction arguments and event layouts.
 
-The canonical IDL targets the current Devnet deployment, including Devnet Raydium CPMM config 6. Existing vault, ledger, and trade accounts retain their layouts and PDA addresses. Trading Rules v2 adds separate rules and lot accounts. It does not describe accounts belonging to retired program IDs; those accounts are not migrated to this program.
+## USDC presales
 
-## Protocol model
+Use the Devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. One USDC equals 1,000,000 raw units. Keep token amounts separate from SOL network fees and account rent, which use lamports.
 
-A room accepts SOL contributions before finalization. PumpFun launches migrate to PumpSwap; Raydium launches create CPMM pools. Raydium raise targets are 30, 90 or 180 SOL. Token allocations are proportional to contributions, and `airdrop_tokens` uses a cumulative allocation target so an already-paid target cannot pay twice.
+1. Create the sale with a target and wallet limit. Read the sale and its admission terms to determine eligibility, minimum and remaining capacity. On Devnet, `expires_at = 0` means no deadline. Respect nonzero deadlines on existing sales.
+2. Deposit USDC and track the resulting position. A refund reduces the position. A refundable setup deposit has its own release conditions. It is separate from principal and the network fee.
+3. Read the launch terms before contributing. For a sale with cost recovery, the program enforces both a maximum launch cost and a minimum amount for the venue. A maximum is not a flat charge. The launch fee is separate.
+4. After graduation, claim the launch token allocation. Trading rewards and referral credits are separate claims.
+
+### Sponsored transactions
+
+A fee payer can fund the whole transaction in SOL. A sponsored payment can include USDC reimbursement in the same signed transaction. No SOL swap is required for this payment. Check the fee payer, mint, source, destination, amount and expiry before signing. A fee quote can expire even if the sale has no deadline. If execution fails on chain, token transfers and account creation roll back, but the fee payer can still incur the network fee.
+
+### USDC instruction guide
+
+| Operation | Instructions |
+| --- | --- |
+| Create a sale and verify admission | `create_quote_presale`, `create_quote_presale_with_admission`, `verify_quote_presale_access` |
+| Add or refund principal | `deposit_quote_presale`, `deposit_quote_presale_with_admission`, `refund_quote_presale`, `refund_quote_presale_with_admission` |
+| Set terms and graduate | `set_quote_launch_terms`, `graduate_quote_presale`, `set_quote_launch_terms_with_cost_recovery`, `graduate_quote_presale_with_cost_recovery` |
+| Claim launch tokens | `claim_quote_presale_allocation` |
+| Verify account creation and rent | `assert_uninitialized_usdc_ata`, `assert_rent_reimbursement_pre`, `assert_rent_reimbursement_post`, `assert_quote_setup_deposit_cold`, `assert_quote_vault_buy_rent` |
+| Lock or release a refundable deposit | `lock_quote_setup_deposit`, `release_quote_setup_deposit` |
+| Trade and settle | `swap_quote_raydium`, `begin_quote_route`, `settle_quote_route` |
+| Collect fees and manage rewards | `collect_quote_raydium_fees`, `freeze_quote_rewards`, `claim_quote_rewards`, `claim_quote_rewards_with_minimum` |
+| Claim a cumulative referral entitlement | `claim_quote_referral`, `claim_quote_referral_with_minimum` |
+| Open, approve, reject, withdraw or claim escrow | `begin_quote_escrow`, `approve_quote_escrow`, `reject_quote_escrow`, `withdraw_quote_escrow`, `claim_quote_escrow` |
+
+The minimum-credit claim variants check the actual increase in the destination balance. When paying a fee from proceeds, the minimum must cover the reimbursement. An existing wallet balance is not proof of a successful claim.
+
+### Team USDC vaults
+
+Trading custody is separate from team rewards. Trade instructions check the expected revision. Reimbursed buys account for the full debit. Reimbursed sales credit net proceeds to the owners whose tokens were sold.
+
+| Operation | Instructions |
+| --- | --- |
+| Initialize governance and custody | `initialize_team_governance_sponsored`, `initialize_team_roster_revision`, `initialize_quote_vault` |
+| Manage permissions and limits | `set_quote_vault_admin`, `set_quote_vault_rule`, `set_quote_vault_trader`, `transfer_quote_vault_owner` |
+| Move funds and withdraw tokens | `move_quote_vault_funds`, `withdraw_quote_vault_tokens` |
+| Buy on Raydium | `open_quote_vault_trade`, `open_quote_vault_trade_with_reimbursement`, `open_quote_vault_trade_with_rent_reimbursement` |
+| Sell on Raydium | `sell_quote_vault_trade`, `sell_quote_vault_trade_with_reimbursement` |
+| Prepare or close an entry proof | `stage_quote_vault_entry_proof`, `close_quote_vault_entry_proof` |
+| Enter a sale | `enter_quote_vault_presale`, `enter_quote_vault_presale_with_admission`, `enter_quote_vault_presale_with_proof` |
+| Enter with rent reimbursement | `enter_quote_vault_presale_with_rent_reimbursement`, `enter_quote_vault_presale_with_admission_and_rent_reimbursement`, `enter_quote_vault_presale_with_proof_and_rent_reimbursement` |
+| Settle a position | `settle_quote_vault_presale`, `settle_quote_vault_presale_with_rent_reimbursement` |
+
+### Retired routes
+
+New Pump and PumpSwap entries are rejected. The IDL retains `sell_quote_vault_pump_trade`, `sell_quote_vault_pump_trade_with_reimbursement` and `collect_quote_pump_fees` for existing positions. An instruction in the IDL does not guarantee a supported route.
+
+## Shared and historical interfaces
+
+The SOL instructions below apply to the older account model. Do not use SOL fields to calculate USDC positions or backer counts.
 
 The IDL defines room types `Open`, `AccessCode`, `Riddle` and `Approval`. Open rooms verify access automatically; other types require a verified `RoomAccess`. Reward structures are `Equal`, `Creator`, `Custom` and `Team`. Equal rewards use contribution weights with the creator bonus; Creator and Custom rewards pay the designated recipient. Team rooms seal a reward snapshot from a persistent Team roster. Later membership changes do not alter that room's sealed reward owners.
 
 `freeze_rewards` requires the Rooms authority and applies to contributors in finalized Equal rooms, with the creator exempt. It checks one token account against half the contributor's allocation, rounded down. Initialized accounts must belong to the contributor and match the room mint. A closed canonical Token-2022 associated address counts as zero when it is System-owned and has empty data, including when it holds native SOL. Previously earned rewards remain claimable after a freeze.
 
-Team fee rewards and team trading funds use separate vaults. Every buy takes the same fraction of eligible traders' free balances, with indivisible lamports assigned by largest remainder and then by lower ledger slot. The opener must be a current trader with positive free balance.
-
-The owner sets the trade limit (default 2000 bps, range 100–5000), invested cap (default 6000 bps, range 1000–10000), and maximum quote slippage (default 500 bps, range 100–1500). Remaining open-lot cost basis determines invested capital. The program applies the trade limit and invested cap to each buy. A cap decrease or withdrawal can leave the vault above its cap, which blocks subsequent buys until sufficient headroom exists.
-
-Any current trader can submit a team sale. Any lot owner can sell up to their own remaining tokens. Team sales allocate tokens by each owner's remaining token share. Net proceeds follow the number of tokens each owner sold and are credited to their free balance. An own sale leaves the other owners' parts unchanged. The owner controls trader permissions. A trader cannot be disabled while they own an open position.
-
-On Devnet, vault token trading routes through the Rooms PumpSwap or Raydium swap instruction and accepts supported Rooms-launched tokens with canonical route accounts. Clients pass a fresh quote's absolute minimum output and the expected vault revision. The client applies the configured slippage ceiling when quoting. The program validates actual output against the signed minimum and rejects stale revisions. Launch rewards enter trading balances through the claimant's explicit `commit_rewards_to_vault`, sharing the same claim checkpoint as a wallet claim. Jupiter vault trading is disabled on Devnet.
-
-**Vault presales are disabled.** Their instruction/account definitions are present in the IDL, but entry and the complete allocation/refund lifecycle are not enabled.
-
-## Raydium CPMM interface
+### Raydium CPMM interface
 
 `RoomPlatform` is `PumpFun = 0`, `Raydium = 1`. Historical platform discriminants from retired programs must not be interpreted with this IDL. The former Meteora launch, swap, fee-collection and dynamic-fee-sharing instructions are absent.
 
@@ -45,27 +81,9 @@ On Devnet, vault token trading routes through the Rooms PumpSwap or Raydium swap
 | CPMM config 6 | `8Pg5wr9H5i2GKbiH8315UiM1W9LJQT2tNiuqBeaoGKjz` |
 | Pool creation-fee receiver | `3oE58BKVt8KuYkGxx8zBojugnymWmBiyafWgMrnb6eYy` |
 
-The shared launch authority is derived from `[b"raydium_launch_authority"]` under the Rooms program. Raydium's permission is derived from `[b"permission", launch_authority]` under CPMM. Finalization requires this permission; the current Devnet permission is present and matches the launch authority as of 29 October 2026. Each room's `room_vault` is its pool creator and creator-fee recipient.
+## Shared and SOL instruction reference
 
-| Raise target | Minimum contribution | Maximum contribution | Tokens deposited into liquidity | Contributor allocation |
-| --- | ---: | ---: | ---: | ---: |
-| 30 SOL | 0.045 SOL | 0.45 SOL | 333,333,334 | 666,666,666 |
-| 90 SOL | 0.108 SOL | 1.08 SOL | 166,666,667 | 833,333,333 |
-| 180 SOL | 0.2025 SOL | 2.025 SOL | 111,111,112 | 888,888,888 |
-
-Launch tokens use Token-2022, six decimals and a total supply of one billion. Token allocation is `floor(room.token_allocation * user.lamports_contributed / room.raised_lamports)`, calculated in raw integer units. Mint authority is revoked at finalization.
-
-The targets include the 0.15 SOL CPMM creation fee and launch account costs. Those costs are paid from the room vault, reducing the SOL deposited as liquidity; the finalization signer does not fund pool creation or launch rent. The transaction fee payer still pays Solana network fees. Contribution charges remain 3% in addition to accepted principal, plus a 0.0021 SOL first-contribution token-account reserve. Finalization retains contributor token-account reserves.
-
-Config 6 currently charges 0.005% ordinary trading fees plus 1.495% creator fees, collected exclusively in WSOL in either trade direction. Its current default creator-fee protocol deduction is zero. Rates and creator-specific deductions may change; collection accounts for actual net WSOL. Finalization rejects disabled/repriced configurations and a default creator-fee deduction above 5%. All issued LP tokens are burned; ordinary LP fees remain in the pool and are not distributed.
-
-For net collected creator fees `C`, the admin receives `floor(C / 4)`, referrals receive `floor((C - admin) / 5)`, and room rewards receive the remainder: approximately 25% / 15% / 60%. Collection includes earlier direct permissionless Raydium collections into the canonical room WSOL account, refunds temporary account rent, and supports zero-fee retries.
-
-Swaps through Rooms additionally charge 0.5% from WSOL input on buys or WSOL output on sells. `min_out` is an absolute output floor from an off-chain quote, net of this wrapper fee. A sell closes the WSOL output account to the caller, including any preexisting WSOL and rent; the swap event reports only the new net trade output. New pools enforce their stored `open_time` before swaps.
-
-## Instruction reference
-
-Account order, signer/writable flags, arguments, discriminators, layouts and error numbers are defined by the JSON IDL. All SOL values use integer lamports; token amounts use raw integer base units. Use integer arithmetic and preserve `u64`/`u128` precision when consuming the interface.
+Account order, signer/writable flags, arguments, discriminators, layouts and error numbers are defined by the JSON IDL. SOL values use integer lamports and token amounts use raw integer base units. Use integer arithmetic and preserve `u64`/`u128` precision when consuming the interface.
 
 ### Configuration and access
 
@@ -80,10 +98,9 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 
 | Instruction | Behavior |
 | --- | --- |
-| `create_room` | Create a PumpFun or Raydium CPMM launch, including optional team association. |
+| `create_room` | Create a Raydium CPMM launch, including optional team association. |
 | `increase_contribution` | Add SOL to an unfinalized room within its contribution limits. |
 | `decrease_contribution` | Withdraw a specified amount before finalization, subject to contribution rules. |
-| `finalize_pump` | Finalize a PumpFun launch with token metadata. |
 | `migrate_pump_pool` | Migrate the finalized PumpFun launch to PumpSwap. |
 | `finalize_raydium` | Create a CPMM pool, revoke mint authority and burn all issued LP tokens atomically. |
 | `airdrop_tokens` | Distribute token allocations using a cumulative allocation target in basis points. |
@@ -92,7 +109,7 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 
 | Instruction | Behavior |
 | --- | --- |
-| `swap_pump` | Buy or sell through the Rooms PumpSwap route with a mandatory minimum output. |
+| `swap_pump` | Sell an existing position through the Rooms PumpSwap route with a mandatory minimum output. |
 | `swap_raydium` | Buy or sell through CPMM with an absolute minimum output net of the Rooms wrapper fee. |
 | `collect_pump_fees` | Collect PumpSwap creator fees into the room reward flow. |
 | `collect_raydium_fees` | Collect net WSOL creator fees, unwrap SOL and accrue room rewards. |
@@ -115,7 +132,7 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 | --- | --- |
 | `initialize_team_governance` | Bootstrap the team owner/admin identities. |
 | `vault_init` | Owner-signed creation of separate trading-vault accounts; enables the owner as the initial trader. |
-| `vault_init_automatic` | Configured Rooms authority creates an empty vault for the existing governance owner; defaults to 20% and owner participation. Cannot reinitialize existing vaults. |
+| `vault_init_automatic` | The governance owner signs and funds the empty SOL vault. The Rooms authority cannot be the payer. Existing vaults cannot be reinitialized. |
 | `vault_set_admin` | Update a team admin flag under owner authority. |
 | `vault_transfer_owner` | Transfer ownership with signatures from both owners; balances and trader flags remain unchanged. |
 | `vault_migrate_rules` | Initialize the vault rules and derive invested cost from the complete list of open trades, ordered by trade ID. A signer pays for the new account. |
@@ -124,7 +141,7 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 | `vault_set_trader` | The owner enables a member or disables a trader with no open positions. A disabled trader can still withdraw their own free balance. |
 | `vault_deposit` | Deposit the trader's own SOL into their free balance. |
 | `vault_withdraw` | Withdraw the signer's own free balance to their recorded wallet. |
-| `vault_buy` | Open a proportional position in a Rooms-launched token through an allowed direct swap route, using the expected vault revision. |
+| `vault_buy` | Open a proportional position through Raydium using the expected vault revision. |
 | `vault_sell` | Sell from the whole team lot or the signer’s own part using the expected vault revision. Credit net proceeds by tokens sold. |
 | `vault_buy_jupiter`, `vault_sell_jupiter` | Jupiter ExactIn vault trade ABI. Execution is disabled on Devnet. |
 | `vault_exit` | Remove a member with no open positions. Paying out a free balance requires that wallet's signature. Owners must transfer ownership before leaving. |
@@ -132,8 +149,8 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 | `vault_acknowledge_trade` | Acknowledge indexing of a closed trade under Rooms authority before account reclamation. |
 | `vault_close_trade_account` | Reclaim an acknowledged, closed trade account's rent to its original payer. |
 | `vault_close_lot_account` | Reclaim a fully sold lot account’s rent to its recorded payer. |
-| `vault_enter_presale` | Reserved ABI; vault presale entry is disabled in this release. |
-| `vault_settle_presale` | Reserved settlement ABI; the vault presale lifecycle is not enabled in this release. |
+| `vault_enter_presale` | SOL vault presale entry is disabled. USDC vault entry uses the separate instructions above. |
+| `vault_settle_presale` | Settlement requires an existing pending position. New SOL vault entries are disabled. |
 
 ### Referrals
 
@@ -153,35 +170,7 @@ Account order, signer/writable flags, arguments, discriminators, layouts and err
 | `withdraw_escrow` | Reclaim an unapproved escrow as sender. |
 | `claim_escrow` | Claim an approved escrow as recipient, applying the protocol fee. |
 
-## Account and event definitions
-
-The IDL includes `Escrow`, `GlobalConfig`, `ReferralClaim`, `Room`, `RoomAccess`, `RoomTeam`, `RoomUser`, `Team`, `TeamGovernance`, `TradingVault`, `VaultLedger`, `VaultLot`, `VaultPresalePosition`, `VaultRules`, `VaultTrade`. System-owned SOL vaults and authority PDAs are supplied as instructed by the account definitions; their native SOL is not an Anchor account struct.
-
-Events expose contributions, launches, swaps, reward collection/claims, referral claims, escrow transitions, authority/governance changes and trading-vault activity. Their exact fields and the program error codes are defined in the IDL. `Airdrop` remains an event definition only: `airdrop_tokens` does not emit it, including on successful distribution. Disabled presale definitions do not imply an available event-producing lifecycle.
-
-### CPI event instructions
-
-The interface has 52 canonical instruction names. The former `_v2` entrypoints and legacy log-only event handlers are removed. The 38 instruction definitions below include the CPI account envelope. Account data layouts and PDA seeds remain compatible with the previous CPI interface.
-
-Events use authenticated Rooms self-CPI inner instructions. There is no duplicate `Program data:` log event or log fallback; event-emission failure propagates as an instruction failure. The other 14 instruction interfaces omit the event envelope.
-
-| Instructions | CPI event availability |
-| --- | --- |
-| `create_room`, `increase_contribution`, `decrease_contribution`, `finalize_pump`, `finalize_raydium`, `migrate_pump_pool`, `seal_room_team` | Enabled. |
-| `swap_raydium`, `collect_pump_fees`, `collect_raydium_fees`, `claim_rewards`, `freeze_rewards`, `commit_rewards_to_vault` | Enabled. |
-| `vault_init`, `vault_init_automatic`, `vault_set_admin`, `vault_transfer_owner`, `vault_set_trade_limit`, `vault_set_trader`, `vault_deposit`, `vault_withdraw`, `vault_buy`, `vault_sell`, `vault_exit`, `vault_migrate_rules`, `vault_set_rule` | Enabled. |
-| `vault_buy_jupiter`, `vault_sell_jupiter` | Present in the IDL. Execution is disabled on Devnet. |
-| `rotate_rooms_authority`, `migrate_team_authority`, `claim_referral` | Enabled. |
-| `begin_escrow`, `approve_escrow`, `reject_escrow`, `withdraw_escrow`, `claim_escrow` | Enabled. |
-| `vault_enter_presale`, `vault_settle_presale` | Present in the IDL; presale lifecycle remains disabled. |
-
-Instructions outside this table do not gain an event envelope. `swap_pump` emits no Rooms event, and `airdrop_tokens` does not emit the defined `Airdrop` event. Event presence remains conditional on the instruction's behavior; successful non-emitting instructions need not produce an event.
-
-Event-enabled instructions group their original accounts under `base` and append `events.event_authority` and `events.program`. The event authority is the PDA derived from `[b"__event_authority"]` under the Rooms program. The appended program account must be the executable Rooms program. Both appended accounts are read-only and are not transaction signers; the program signs the event authority inside its event self-CPI. Use the exact nesting and order in the IDL. Missing optional accounts in `base` need their explicit program-ID sentinel on the wire; Anchor TypeScript callers should supply `null` explicitly.
-
-For `vault_buy` and `vault_sell`, the Raydium remaining-account route is the flattened canonical `swap_raydium` account list: 22 metas, including its two event accounts. The Pump route remains 29 metas. The old 20-meta Raydium route is no longer accepted.
-
-Trading Rules v2 changes the vault buy and sell instruction data and account lists. `VaultTradeSoldV2` reports the selling signer, scope, new revision, and each owner’s post-sell tokens, remaining cost basis, and free balance. `VaultRuleChanged` reports the changed setting and old and new values. Existing callers must use the current IDL and account lists. Calls using removed suffixed discriminators or old log-only account lists fail. Rebuild cached unsigned transactions and collect fresh signatures; do not edit signed transaction bytes.
+## Events
 
 CPI event instruction data is Anchor's event envelope: the eight bytes `e4 45 a5 2e 51 cb 9a 1d`, followed by the event's eight-byte discriminator and its Borsh fields. Decode these fields using the canonical IDL. Transaction instruction/inner-instruction metadata is sufficient for this payload; a log-only Anchor event subscription does not receive these Rooms events. An IDL update alone does not update an existing log subscription or add the required accounts to a previously built transaction.
 
@@ -189,7 +178,9 @@ Consumers must resolve account indexes against the transaction's full account li
 
 For CPI events, preserve execution order and identify distinct events by transaction signature plus their exact outer-instruction and inner-instruction positions. Do not deduplicate by payload: several instructions can emit identical values in one transaction. Historical log events retain their original identities; changing carrier must not re-credit an already processed transaction.
 
-Contribution events contain executed results. `ContributionIncreased.lamports_added` is the accepted amount, which may be below the requested instruction amount; `current_contribution`, `total_raised` and `users` are the resulting contribution, room total and contributor count. Use these event fields for accounting rather than the requested instruction argument.
+For USDC, read `QuotePresaleDeposited` and `QuotePresaleRefunded`. The `amount` is the change, `position_amount` is the resulting principal and `escrowed_amount` is the resulting sale balance. Count a contributor once while their principal is positive. Ignore any SOL contribution field when displaying that position.
+
+For SOL, contribution events contain executed results. `ContributionIncreased.lamports_added` is the accepted amount, which may be below the requested instruction amount; `current_contribution`, `total_raised` and `users` are the resulting contribution, room total and contributor count. Use these event fields for accounting rather than the requested instruction argument.
 
 ## Compatibility details
 
