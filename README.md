@@ -15,7 +15,7 @@ The [historical changelog](./changelog/CHANGELOG.md) describes earlier deploymen
 
 ## USDC presales
 
-Use the Devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. One USDC equals 1,000,000 raw units. Keep token amounts separate from SOL network fees and account rent, which use lamports.
+Use the Devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. 1.00 USDC equals 1,000,000 raw units. Keep token amounts separate from SOL network fees and account rent, which use lamports.
 
 1. Create the sale with a target and wallet limit. Read the sale and its admission terms to determine eligibility, minimum and remaining capacity. On Devnet, `expires_at = 0` means no deadline. Respect nonzero deadlines on existing sales.
 2. Deposit USDC and track the resulting position. A refund reduces the position. A refundable setup deposit has its own release conditions. It is separate from principal and the network fee.
@@ -24,9 +24,9 @@ Use the Devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. One USD
 
 ### Sponsored transactions
 
-A fee payer can fund the whole transaction in SOL. A sponsored payment can include USDC reimbursement in the same signed transaction. No SOL swap is required for this payment. Check the fee payer, mint, source, destination, amount and expiry before signing. A fee quote can expire even if the sale has no deadline. If execution fails on chain, token transfers and account creation roll back, but the fee payer can still incur the network fee.
+A fee payer can fund the whole transaction in SOL. A sponsored payment can include USDC reimbursement in the same signed transaction. Check the fee payer, mint, source, destination, amount and expiry before signing. A fee quote can expire even if the sale has no deadline. If execution fails on chain, token transfers and account creation roll back, but the fee payer can still incur the network fee.
 
-### USDC instruction guide
+### Instruction guide
 
 | Operation | Instructions |
 | --- | --- |
@@ -43,7 +43,7 @@ A fee payer can fund the whole transaction in SOL. A sponsored payment can inclu
 
 The minimum-credit claim variants check the actual increase in the destination balance. When paying a fee from proceeds, the minimum must cover the reimbursement. An existing wallet balance is not proof of a successful claim.
 
-### Team USDC vaults
+### Team vaults
 
 Trading custody is separate from team rewards. Trade instructions check the expected revision. Reimbursed buys account for the full debit. Reimbursed sales credit net proceeds to the owners whose tokens were sold.
 
@@ -63,112 +63,11 @@ Trading custody is separate from team rewards. Trade instructions check the expe
 
 New Pump and PumpSwap entries are rejected. The IDL retains `sell_quote_vault_pump_trade`, `sell_quote_vault_pump_trade_with_reimbursement` and `collect_quote_pump_fees` for existing positions. An instruction in the IDL does not guarantee a supported route.
 
-## Shared and historical interfaces
+## Teams and authority
 
-The SOL instructions below apply to the older account model. Do not use SOL fields to calculate USDC positions or backer counts.
+Use `create_team`, `add_team_member` and `remove_team_member` for the persistent roster. Keep the roster separate from a sale’s recorded reward beneficiaries. Changes to the roster do not rewrite earned rewards. The trading ledger and governance accounts protect existing balances when removing a member.
 
-The IDL defines room types `Open`, `AccessCode`, `Riddle` and `Approval`. Open rooms verify access automatically; other types require a verified `RoomAccess`. Reward structures are `Equal`, `Creator`, `Custom` and `Team`. Equal rewards use contribution weights with the creator bonus; Creator and Custom rewards pay the designated recipient. Team rooms seal a reward snapshot from a persistent Team roster. Later membership changes do not alter that room's sealed reward owners.
-
-`freeze_rewards` requires the Rooms authority and applies to contributors in finalized Equal rooms, with the creator exempt. It checks one token account against half the contributor's allocation, rounded down. Initialized accounts must belong to the contributor and match the room mint. A closed canonical Token-2022 associated address counts as zero when it is System-owned and has empty data, including when it holds native SOL. Previously earned rewards remain claimable after a freeze.
-
-### Raydium CPMM interface
-
-`RoomPlatform` is `PumpFun = 0`, `Raydium = 1`. Historical platform discriminants from retired programs must not be interpreted with this IDL. The former Meteora launch, swap, fee-collection and dynamic-fee-sharing instructions are absent.
-
-| Devnet account | Address |
-| --- | --- |
-| Raydium CPMM program | `DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb` |
-| CPMM config 6 | `8Pg5wr9H5i2GKbiH8315UiM1W9LJQT2tNiuqBeaoGKjz` |
-| Pool creation-fee receiver | `3oE58BKVt8KuYkGxx8zBojugnymWmBiyafWgMrnb6eYy` |
-
-## Shared and SOL instruction reference
-
-Account order, signer/writable flags, arguments, discriminators, layouts and error numbers are defined by the JSON IDL. SOL values use integer lamports and token amounts use raw integer base units. Use integer arithmetic and preserve `u64`/`u128` precision when consuming the interface.
-
-### Configuration and access
-
-| Instruction | Behavior |
-| --- | --- |
-| `initialize_global_config` | Initialize the protocol configuration and fee accounts. |
-| `rotate_rooms_authority` | Replace `GlobalConfig.rooms_authority`; requires the program upgrade authority and new authority to sign, and the expected old authority to match. |
-| `migrate_team_authority` | Replace a Team's expected old authority with the current configured Rooms authority; requires the program upgrade authority and new authority to sign. Roster, governance, reward snapshots and balances remain unchanged. |
-| `verify_access` | Verify a signed, time-bounded authorization for a gated room. |
-
-### Launches and contributions
-
-| Instruction | Behavior |
-| --- | --- |
-| `create_room` | Create a Raydium CPMM launch, including optional team association. |
-| `increase_contribution` | Add SOL to an unfinalized room within its contribution limits. |
-| `decrease_contribution` | Withdraw a specified amount before finalization, subject to contribution rules. |
-| `migrate_pump_pool` | Migrate the finalized PumpFun launch to PumpSwap. |
-| `finalize_raydium` | Create a CPMM pool, revoke mint authority and burn all issued LP tokens atomically. |
-| `airdrop_tokens` | Distribute token allocations using a cumulative allocation target in basis points. |
-
-### Swaps and fee rewards
-
-| Instruction | Behavior |
-| --- | --- |
-| `swap_pump` | Sell an existing position through the Rooms PumpSwap route with a mandatory minimum output. |
-| `swap_raydium` | Buy or sell through CPMM with an absolute minimum output net of the Rooms wrapper fee. |
-| `collect_pump_fees` | Collect PumpSwap creator fees into the room reward flow. |
-| `collect_raydium_fees` | Collect net WSOL creator fees, unwrap SOL and accrue room rewards. |
-| `claim_rewards` | Claim the signer's eligible accumulated launch rewards. |
-| `freeze_rewards` | Freeze eligible Equal-room reward accumulation under the holding rule. |
-
-### Teams and reward snapshots
-
-| Instruction | Behavior |
-| --- | --- |
-| `create_team` | Create a persistent team roster and its separate fee-reward vault. |
-| `add_team_member` | Add a wallet to the persistent team roster. |
-| `remove_team_member` | Remove a wallet with governance and trading-ledger custody guards. |
-| `seal_room_team` | Snapshot and seal a Team room's reward owners from the linked roster. |
-| `sweep_room_to_team_vault` | Move collected Team-room fee rewards into the team reward vault. |
-
-### Team trading vaults
-
-| Instruction | Behavior |
-| --- | --- |
-| `initialize_team_governance` | Bootstrap the team owner/admin identities. |
-| `vault_init` | Owner-signed creation of separate trading-vault accounts; enables the owner as the initial trader. |
-| `vault_init_automatic` | The governance owner signs and funds the empty SOL vault. The Rooms authority cannot be the payer. Existing vaults cannot be reinitialized. |
-| `vault_set_admin` | Update a team admin flag under owner authority. |
-| `vault_transfer_owner` | Transfer ownership with signatures from both owners; balances and trader flags remain unchanged. |
-| `vault_migrate_rules` | Initialize the vault rules and derive invested cost from the complete list of open trades, ordered by trade ID. A signer pays for the new account. |
-| `vault_set_rule` | The owner sets the invested cap or maximum quote slippage. |
-| `vault_set_trade_limit` | The owner sets the immediate vault-wide trade limit from 100 to 5000 basis points. |
-| `vault_set_trader` | The owner enables a member or disables a trader with no open positions. A disabled trader can still withdraw their own free balance. |
-| `vault_deposit` | Deposit the trader's own SOL into their free balance. |
-| `vault_withdraw` | Withdraw the signer's own free balance to their recorded wallet. |
-| `vault_buy` | Open a proportional position through Raydium using the expected vault revision. |
-| `vault_sell` | Sell from the whole team lot or the signer’s own part using the expected vault revision. Credit net proceeds by tokens sold. |
-| `vault_buy_jupiter`, `vault_sell_jupiter` | Jupiter ExactIn vault trade ABI. Execution is disabled on Devnet. |
-| `vault_exit` | Remove a member with no open positions. Paying out a free balance requires that wallet's signature. Owners must transfer ownership before leaving. |
-| `commit_rewards_to_vault` | Commit the signer's whole eligible claim for a room into their own free balance using shared claim accounting. |
-| `vault_acknowledge_trade` | Acknowledge indexing of a closed trade under Rooms authority before account reclamation. |
-| `vault_close_trade_account` | Reclaim an acknowledged, closed trade account's rent to its original payer. |
-| `vault_close_lot_account` | Reclaim a fully sold lot account’s rent to its recorded payer. |
-| `vault_enter_presale` | SOL vault presale entry is disabled. USDC vault entry uses the separate instructions above. |
-| `vault_settle_presale` | Settlement requires an existing pending position. New SOL vault entries are disabled. |
-
-### Referrals
-
-| Instruction | Behavior |
-| --- | --- |
-| `initialize_referral_vault` | Initialize the separate referral reward vault. |
-| `claim_referral` | Claim against a signed cumulative referral entitlement with expiry. |
-| `sweep_referral_vault` | Move an authorized explicit amount of referral-vault SOL to the configured admin vault. |
-
-### Escrow
-
-| Instruction | Behavior |
-| --- | --- |
-| `begin_escrow` | Create or top up a sender-to-recipient SOL escrow. |
-| `approve_escrow` | Approve a pending escrow as recipient. |
-| `reject_escrow` | Reject an escrow as recipient. |
-| `withdraw_escrow` | Reclaim an unapproved escrow as sender. |
-| `claim_escrow` | Claim an approved escrow as recipient, applying the protocol fee. |
+`initialize_global_config` sets the protocol configuration. Both `rotate_rooms_authority` and `migrate_team_authority` require the upgrade authority, the new authority and a matching prior authority. Team authority migration preserves membership, governance and balances.
 
 ## Events
 
@@ -178,9 +77,20 @@ Consumers must resolve account indexes against the transaction's full account li
 
 For CPI events, preserve execution order and identify distinct events by transaction signature plus their exact outer-instruction and inner-instruction positions. Do not deduplicate by payload: several instructions can emit identical values in one transaction. Historical log events retain their original identities; changing carrier must not re-credit an already processed transaction.
 
-For USDC, read `QuotePresaleDeposited` and `QuotePresaleRefunded`. The `amount` is the change, `position_amount` is the resulting principal and `escrowed_amount` is the resulting sale balance. Count a contributor once while their principal is positive. Ignore any SOL contribution field when displaying that position.
+Read `QuotePresaleDeposited` and `QuotePresaleRefunded` in execution order. The `amount` field records the change, `position_amount` gives the resulting principal and `escrowed_amount` gives the sale balance. Count a wallet once while its principal is positive. A partial refund keeps the wallet in the count. A full refund removes it.
 
-For SOL, contribution events contain executed results. `ContributionIncreased.lamports_added` is the accepted amount, which may be below the requested instruction amount; `current_contribution`, `total_raised` and `users` are the resulting contribution, room total and contributor count. Use these event fields for accounting rather than the requested instruction argument.
+## Existing positions
+
+The Devnet IDL also describes older accounts. Its unqualified instructions are distinct operations, never aliases for the USDC instructions. At slot 536348560 the older Raydium entry points were still executable. Use the USDC instructions above for new activity. Jupiter vault execution and `vault_enter_presale` are disabled on Devnet.
+
+| Existing account | Settlement |
+| --- | --- |
+| Room | Use `decrease_contribution` for eligible refunds. For finalized rooms use `airdrop_tokens` for allocations and `claim_rewards` for earned rewards. |
+| Trade | Use the matching venue and a signed minimum output. Existing team positions use `vault_sell`, `vault_withdraw` and `vault_exit`. |
+| Escrow | Keep the original sender, recipient and status. Use `approve_escrow`, `reject_escrow`, `withdraw_escrow` or `claim_escrow` as appropriate. |
+| Referral | Redeem the original entitlement with `claim_referral`. |
+
+Decode historical contribution amounts in lamports. Use `ContributionIncreased.lamports_added` for the accepted amount and the event’s resulting balances for reconciliation. Never add these amounts to USDC principal.
 
 ## Compatibility details
 
