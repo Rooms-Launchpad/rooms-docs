@@ -28813,6 +28813,12 @@ export type Rooms = {
           },
           {
             "name": "openWithRulesAndCostRecovery"
+          },
+          {
+            "name": "openWithTransferFees"
+          },
+          {
+            "name": "openWithRulesAndTransferFees"
           }
         ]
       }

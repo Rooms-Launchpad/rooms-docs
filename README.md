@@ -8,7 +8,7 @@ The [JSON IDL](./idl/rooms.json) defines 105 instructions, 27 account types and 
 
 | Network | Status as of 28 December 2026 |
 | --- | --- |
-| Devnet | [Rooms program](https://explorer.solana.com/address/TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms?cluster=devnet) at `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`, upgraded at slot 538062812. The published IDL matches the deployed interface. |
+| Devnet | [Rooms program](https://explorer.solana.com/address/TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms?cluster=devnet) at `TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms`, upgraded at slot 538095278. The published IDL matches the deployed interface. |
 | Mainnet | This release is Devnet only. |
 
 The [historical changelog](./changelog/CHANGELOG.md) describes earlier deployments. Use the current IDL for account order, signer requirements, instruction arguments and event layouts.
@@ -18,9 +18,18 @@ The [historical changelog](./changelog/CHANGELOG.md) describes earlier deploymen
 Use the Devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. 1.00 USDC equals 1,000,000 raw units. Keep token amounts separate from SOL network fees and account rent, which use lamports.
 
 1. Create the sale with a target and wallet limit. Read the sale and its admission terms to determine eligibility, minimum and remaining capacity. On Devnet, `expires_at = 0` means no deadline. Respect nonzero deadlines on existing sales.
-2. Deposit USDC and track the resulting position. A refund reduces the position. A refundable setup deposit has its own release conditions. It is separate from principal and the network fee.
-3. Read the launch terms before contributing. For a sale with cost recovery, the program enforces both a maximum launch cost and a minimum amount for the venue. A maximum is not a flat charge. The launch fee is separate.
-4. After graduation, claim the launch token allocation. Trading rewards and referral credits are separate claims.
+2. Check the presale status before signing. New Devnet sales use `OpenWithTransferFees` (7) or `OpenWithRulesAndTransferFees` (8). Each deposit adds 3% to the wallet debit. Each withdrawal subtracts 3% from the payout. The fee is rounded down separately for each operation in raw USDC units. Only principal counts toward the goal and token allocation.
+3. For example, contributing 10.00 USDC costs 10.30 USDC. Withdrawing that principal returns 9.70 USDC. Network reimbursement and refundable account deposits are separate.
+4. The goal stays fixed. At graduation, the sponsor receives USDC for measured SOL costs using the signed conversion rate. The remaining USDC funds the Raydium pool. There is no second percentage fee or percentage limit on launch costs. Pool initialization must succeed for reimbursement to settle.
+5. After graduation, claim the launch token allocation. Trading rewards and referral credits are separate claims.
+
+### Signing presale transactions
+
+For statuses 7 and 8, append the read-only launch terms PDA and the writable associated USDC account of the treasury recorded in those terms. Deposits append the cost consent PDA last, after that pair. Withdrawals omit cost consent. Team vault entries follow the same order after any admission grants. In a vault refund, the fee accounts follow the inner refund accounts.
+
+New fixed-goal sales use `set_quote_launch_terms_with_cost_recovery` with zero `launch_fee_bps` and zero expiry. In the existing wire format, `max_cost_raw` equals the target minus one raw unit and `min_venue_quote_raw` is one raw unit. These values prevent a zero balance. Raydium also verifies that the pool can be initialized. The signed quote and measured expenses determine the actual charge.
+
+Earlier sales retain their original fee, expiry and cost terms. Statuses 5 and 6 still require the original cost consent on deposit. Do not add transfer fee accounts to those sales.
 
 ### Sponsored transactions
 
