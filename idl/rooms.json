@@ -5673,6 +5673,561 @@
       ]
     },
     {
+      "name": "decrease_quote_vault_presale",
+      "discriminator": [
+        138,
+        34,
+        16,
+        88,
+        42,
+        98,
+        238,
+        242
+      ],
+      "accounts": [
+        {
+          "name": "access",
+          "accounts": [
+            {
+              "name": "team",
+              "relations": [
+                "governance",
+                "vault"
+              ]
+            },
+            {
+              "name": "governance",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      116,
+                      101,
+                      97,
+                      109,
+                      95,
+                      103,
+                      111,
+                      118,
+                      101,
+                      114,
+                      110,
+                      97,
+                      110,
+                      99,
+                      101
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "team"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "quote_mint",
+              "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+            },
+            {
+              "name": "vault",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      116,
+                      114,
+                      97,
+                      100,
+                      105,
+                      110,
+                      103,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "team"
+                  },
+                  {
+                    "kind": "account",
+                    "path": "quote_mint"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "ledger",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      108,
+                      101,
+                      100,
+                      103,
+                      101,
+                      114
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "rules",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      114,
+                      117,
+                      108,
+                      101,
+                      115
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "custody",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  },
+                  {
+                    "kind": "const",
+                    "value": [
+                      6,
+                      221,
+                      246,
+                      225,
+                      215,
+                      101,
+                      161,
+                      147,
+                      217,
+                      203,
+                      225,
+                      70,
+                      206,
+                      235,
+                      121,
+                      172,
+                      28,
+                      180,
+                      133,
+                      237,
+                      95,
+                      91,
+                      55,
+                      145,
+                      58,
+                      140,
+                      245,
+                      133,
+                      126,
+                      255,
+                      0,
+                      169
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "quote_mint"
+                  }
+                ],
+                "program": {
+                  "kind": "const",
+                  "value": [
+                    140,
+                    151,
+                    37,
+                    143,
+                    78,
+                    36,
+                    137,
+                    241,
+                    187,
+                    61,
+                    16,
+                    41,
+                    20,
+                    142,
+                    13,
+                    131,
+                    11,
+                    90,
+                    19,
+                    153,
+                    218,
+                    255,
+                    16,
+                    132,
+                    4,
+                    142,
+                    123,
+                    216,
+                    219,
+                    233,
+                    248,
+                    89
+                  ]
+                }
+              }
+            },
+            {
+              "name": "actor",
+              "signer": true
+            }
+          ]
+        },
+        {
+          "name": "presale",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  112,
+                  114,
+                  101,
+                  115,
+                  97,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "presale.launch_mint",
+                "account": "QuotePresale"
+              }
+            ]
+          },
+          "relations": [
+            "admission"
+          ]
+        },
+        {
+          "name": "trade",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  116,
+                  114,
+                  97,
+                  100,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "access.vault",
+                "account": "QuoteVaultAccess"
+              },
+              {
+                "kind": "arg",
+                "path": "trade_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "presale"
+              },
+              {
+                "kind": "account",
+                "path": "access.vault",
+                "account": "QuoteVaultAccess"
+              }
+            ]
+          }
+        },
+        {
+          "name": "quote_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "presale"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "access.quote_mint",
+                "account": "QuoteVaultAccess"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "rent_recipient",
+          "writable": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "admission",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  97,
+                  100,
+                  109,
+                  105,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "presale"
+              }
+            ]
+          }
+        },
+        {
+          "name": "proof",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "proof_rent_recipient",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "sponsor_usdc_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "events",
+          "accounts": [
+            {
+              "name": "event_authority",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      95,
+                      95,
+                      101,
+                      118,
+                      101,
+                      110,
+                      116,
+                      95,
+                      97,
+                      117,
+                      116,
+                      104,
+                      111,
+                      114,
+                      105,
+                      116,
+                      121
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "program",
+              "address": "TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms"
+            }
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "expected_revision",
+          "type": "u64"
+        },
+        {
+          "name": "reimbursement",
+          "type": "u64"
+        },
+        {
+          "name": "min_net",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "deposit_quote_presale",
       "discriminator": [
         138,
@@ -11151,6 +11706,557 @@
       "args": [
         {
           "name": "lamports_amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "increase_quote_vault_presale",
+      "discriminator": [
+        160,
+        80,
+        237,
+        108,
+        197,
+        85,
+        54,
+        79
+      ],
+      "accounts": [
+        {
+          "name": "access",
+          "accounts": [
+            {
+              "name": "team",
+              "relations": [
+                "governance",
+                "vault"
+              ]
+            },
+            {
+              "name": "governance",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      116,
+                      101,
+                      97,
+                      109,
+                      95,
+                      103,
+                      111,
+                      118,
+                      101,
+                      114,
+                      110,
+                      97,
+                      110,
+                      99,
+                      101
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "team"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "quote_mint",
+              "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+            },
+            {
+              "name": "vault",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      116,
+                      114,
+                      97,
+                      100,
+                      105,
+                      110,
+                      103,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "team"
+                  },
+                  {
+                    "kind": "account",
+                    "path": "quote_mint"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "ledger",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      108,
+                      101,
+                      100,
+                      103,
+                      101,
+                      114
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "rules",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      114,
+                      117,
+                      108,
+                      101,
+                      115
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "custody",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  },
+                  {
+                    "kind": "const",
+                    "value": [
+                      6,
+                      221,
+                      246,
+                      225,
+                      215,
+                      101,
+                      161,
+                      147,
+                      217,
+                      203,
+                      225,
+                      70,
+                      206,
+                      235,
+                      121,
+                      172,
+                      28,
+                      180,
+                      133,
+                      237,
+                      95,
+                      91,
+                      55,
+                      145,
+                      58,
+                      140,
+                      245,
+                      133,
+                      126,
+                      255,
+                      0,
+                      169
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "quote_mint"
+                  }
+                ],
+                "program": {
+                  "kind": "const",
+                  "value": [
+                    140,
+                    151,
+                    37,
+                    143,
+                    78,
+                    36,
+                    137,
+                    241,
+                    187,
+                    61,
+                    16,
+                    41,
+                    20,
+                    142,
+                    13,
+                    131,
+                    11,
+                    90,
+                    19,
+                    153,
+                    218,
+                    255,
+                    16,
+                    132,
+                    4,
+                    142,
+                    123,
+                    216,
+                    219,
+                    233,
+                    248,
+                    89
+                  ]
+                }
+              }
+            },
+            {
+              "name": "actor",
+              "signer": true
+            }
+          ]
+        },
+        {
+          "name": "presale",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  112,
+                  114,
+                  101,
+                  115,
+                  97,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "presale.launch_mint",
+                "account": "QuotePresale"
+              }
+            ]
+          },
+          "relations": [
+            "admission"
+          ]
+        },
+        {
+          "name": "trade",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  116,
+                  114,
+                  97,
+                  100,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "access.vault",
+                "account": "QuoteVaultAccess"
+              },
+              {
+                "kind": "arg",
+                "path": "trade_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "presale"
+              },
+              {
+                "kind": "account",
+                "path": "access.vault",
+                "account": "QuoteVaultAccess"
+              }
+            ]
+          }
+        },
+        {
+          "name": "quote_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "presale"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "access.quote_mint",
+                "account": "QuoteVaultAccess"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "rent_recipient",
+          "writable": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "admission",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  97,
+                  100,
+                  109,
+                  105,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "presale"
+              }
+            ]
+          }
+        },
+        {
+          "name": "proof",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "proof_rent_recipient",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "sponsor_usdc_ata",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "events",
+          "accounts": [
+            {
+              "name": "event_authority",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      95,
+                      95,
+                      101,
+                      118,
+                      101,
+                      110,
+                      116,
+                      95,
+                      97,
+                      117,
+                      116,
+                      104,
+                      111,
+                      114,
+                      105,
+                      116,
+                      121
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "program",
+              "address": "TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms"
+            }
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "expected_revision",
+          "type": "u64"
+        },
+        {
+          "name": "reimbursement",
           "type": "u64"
         }
       ]
@@ -17563,6 +18669,332 @@
       ]
     },
     {
+      "name": "set_quote_vault_trader_sponsored",
+      "discriminator": [
+        103,
+        229,
+        191,
+        191,
+        25,
+        71,
+        1,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "access",
+          "accounts": [
+            {
+              "name": "team",
+              "relations": [
+                "governance",
+                "vault"
+              ]
+            },
+            {
+              "name": "governance",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      116,
+                      101,
+                      97,
+                      109,
+                      95,
+                      103,
+                      111,
+                      118,
+                      101,
+                      114,
+                      110,
+                      97,
+                      110,
+                      99,
+                      101
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "team"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "quote_mint",
+              "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+            },
+            {
+              "name": "vault",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      116,
+                      114,
+                      97,
+                      100,
+                      105,
+                      110,
+                      103,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "team"
+                  },
+                  {
+                    "kind": "account",
+                    "path": "quote_mint"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "ledger",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      108,
+                      101,
+                      100,
+                      103,
+                      101,
+                      114
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "rules",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      114,
+                      117,
+                      108,
+                      101,
+                      115
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "custody",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "account",
+                    "path": "vault"
+                  },
+                  {
+                    "kind": "const",
+                    "value": [
+                      6,
+                      221,
+                      246,
+                      225,
+                      215,
+                      101,
+                      161,
+                      147,
+                      217,
+                      203,
+                      225,
+                      70,
+                      206,
+                      235,
+                      121,
+                      172,
+                      28,
+                      180,
+                      133,
+                      237,
+                      95,
+                      91,
+                      55,
+                      145,
+                      58,
+                      140,
+                      245,
+                      133,
+                      126,
+                      255,
+                      0,
+                      169
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "quote_mint"
+                  }
+                ],
+                "program": {
+                  "kind": "const",
+                  "value": [
+                    140,
+                    151,
+                    37,
+                    143,
+                    78,
+                    36,
+                    137,
+                    241,
+                    187,
+                    61,
+                    16,
+                    41,
+                    20,
+                    142,
+                    13,
+                    131,
+                    11,
+                    90,
+                    19,
+                    153,
+                    218,
+                    255,
+                    16,
+                    132,
+                    4,
+                    142,
+                    123,
+                    216,
+                    219,
+                    233,
+                    248,
+                    89
+                  ]
+                }
+              }
+            },
+            {
+              "name": "actor",
+              "signer": true
+            }
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "events",
+          "accounts": [
+            {
+              "name": "event_authority",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      95,
+                      95,
+                      101,
+                      118,
+                      101,
+                      110,
+                      116,
+                      95,
+                      97,
+                      117,
+                      116,
+                      104,
+                      111,
+                      114,
+                      105,
+                      116,
+                      121
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "program",
+              "address": "TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms"
+            }
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "wallet",
+          "type": "pubkey"
+        },
+        {
+          "name": "is_trader",
+          "type": "bool"
+        },
+        {
+          "name": "expected_revision",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "settle_quote_route",
       "discriminator": [
         129,
@@ -19088,6 +20520,850 @@
         {
           "name": "batch_slots",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "stage_quote_vault_presale_top_up_proof",
+      "discriminator": [
+        8,
+        207,
+        161,
+        29,
+        167,
+        51,
+        234,
+        97
+      ],
+      "accounts": [
+        {
+          "name": "base",
+          "accounts": [
+            {
+              "name": "access",
+              "accounts": [
+                {
+                  "name": "team",
+                  "relations": [
+                    "governance",
+                    "vault"
+                  ]
+                },
+                {
+                  "name": "governance",
+                  "pda": {
+                    "seeds": [
+                      {
+                        "kind": "const",
+                        "value": [
+                          116,
+                          101,
+                          97,
+                          109,
+                          95,
+                          103,
+                          111,
+                          118,
+                          101,
+                          114,
+                          110,
+                          97,
+                          110,
+                          99,
+                          101
+                        ]
+                      },
+                      {
+                        "kind": "account",
+                        "path": "team"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "quote_mint",
+                  "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+                },
+                {
+                  "name": "vault",
+                  "writable": true,
+                  "pda": {
+                    "seeds": [
+                      {
+                        "kind": "const",
+                        "value": [
+                          113,
+                          117,
+                          111,
+                          116,
+                          101,
+                          95,
+                          116,
+                          114,
+                          97,
+                          100,
+                          105,
+                          110,
+                          103,
+                          95,
+                          118,
+                          97,
+                          117,
+                          108,
+                          116
+                        ]
+                      },
+                      {
+                        "kind": "account",
+                        "path": "team"
+                      },
+                      {
+                        "kind": "account",
+                        "path": "quote_mint"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "ledger",
+                  "writable": true,
+                  "pda": {
+                    "seeds": [
+                      {
+                        "kind": "const",
+                        "value": [
+                          113,
+                          117,
+                          111,
+                          116,
+                          101,
+                          95,
+                          118,
+                          97,
+                          117,
+                          108,
+                          116,
+                          95,
+                          108,
+                          101,
+                          100,
+                          103,
+                          101,
+                          114
+                        ]
+                      },
+                      {
+                        "kind": "account",
+                        "path": "vault"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "rules",
+                  "writable": true,
+                  "pda": {
+                    "seeds": [
+                      {
+                        "kind": "const",
+                        "value": [
+                          113,
+                          117,
+                          111,
+                          116,
+                          101,
+                          95,
+                          118,
+                          97,
+                          117,
+                          108,
+                          116,
+                          95,
+                          114,
+                          117,
+                          108,
+                          101,
+                          115
+                        ]
+                      },
+                      {
+                        "kind": "account",
+                        "path": "vault"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "custody",
+                  "writable": true,
+                  "pda": {
+                    "seeds": [
+                      {
+                        "kind": "account",
+                        "path": "vault"
+                      },
+                      {
+                        "kind": "const",
+                        "value": [
+                          6,
+                          221,
+                          246,
+                          225,
+                          215,
+                          101,
+                          161,
+                          147,
+                          217,
+                          203,
+                          225,
+                          70,
+                          206,
+                          235,
+                          121,
+                          172,
+                          28,
+                          180,
+                          133,
+                          237,
+                          95,
+                          91,
+                          55,
+                          145,
+                          58,
+                          140,
+                          245,
+                          133,
+                          126,
+                          255,
+                          0,
+                          169
+                        ]
+                      },
+                      {
+                        "kind": "account",
+                        "path": "quote_mint"
+                      }
+                    ],
+                    "program": {
+                      "kind": "const",
+                      "value": [
+                        140,
+                        151,
+                        37,
+                        143,
+                        78,
+                        36,
+                        137,
+                        241,
+                        187,
+                        61,
+                        16,
+                        41,
+                        20,
+                        142,
+                        13,
+                        131,
+                        11,
+                        90,
+                        19,
+                        153,
+                        218,
+                        255,
+                        16,
+                        132,
+                        4,
+                        142,
+                        123,
+                        216,
+                        219,
+                        233,
+                        248,
+                        89
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "actor",
+                  "signer": true
+                }
+              ]
+            },
+            {
+              "name": "presale",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      112,
+                      114,
+                      101,
+                      115,
+                      97,
+                      108,
+                      101
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "presale.launch_mint",
+                    "account": "QuotePresale"
+                  }
+                ]
+              },
+              "relations": [
+                "admission"
+              ]
+            },
+            {
+              "name": "admission",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      97,
+                      100,
+                      109,
+                      105,
+                      115,
+                      115,
+                      105,
+                      111,
+                      110
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "presale"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "proof",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      113,
+                      117,
+                      111,
+                      116,
+                      101,
+                      95,
+                      118,
+                      97,
+                      117,
+                      108,
+                      116,
+                      95,
+                      101,
+                      110,
+                      116,
+                      114,
+                      121,
+                      95,
+                      112,
+                      114,
+                      111,
+                      111,
+                      102
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "presale"
+                  },
+                  {
+                    "kind": "account",
+                    "path": "access.vault",
+                    "account": "QuoteVaultAccess"
+                  },
+                  {
+                    "kind": "account",
+                    "path": "access.actor",
+                    "account": "QuoteVaultAccess"
+                  },
+                  {
+                    "kind": "arg",
+                    "path": "expected_revision"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "payer",
+              "writable": true,
+              "signer": true
+            },
+            {
+              "name": "system_program",
+              "address": "11111111111111111111111111111111"
+            }
+          ]
+        },
+        {
+          "name": "trade",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  113,
+                  117,
+                  111,
+                  116,
+                  101,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  116,
+                  114,
+                  97,
+                  100,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "base.access.vault",
+                "account": "StageQuoteVaultEntryProof"
+              },
+              {
+                "kind": "account",
+                "path": "trade.trade_id",
+                "account": "VaultTrade"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "expected_revision",
+          "type": "u64"
+        },
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "expected_roster_revision",
+          "type": "u64"
+        },
+        {
+          "name": "expires_slot",
+          "type": "u64"
+        },
+        {
+          "name": "batch_slots",
+          "type": "u64"
+        },
+        {
+          "name": "reimbursement",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "swap_legacy_raydium_usdc",
+      "discriminator": [
+        58,
+        126,
+        170,
+        52,
+        235,
+        248,
+        57,
+        198
+      ],
+      "accounts": [
+        {
+          "name": "global_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  108,
+                  111,
+                  98,
+                  97,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin_wsol_vault",
+          "writable": true
+        },
+        {
+          "name": "room",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  111,
+                  109,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room.token_mint",
+                "account": "Room"
+              }
+            ]
+          }
+        },
+        {
+          "name": "room_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  111,
+                  109,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "user_usdc",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "actor"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "user_launch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "actor"
+              },
+              {
+                "kind": "account",
+                "path": "token_2022_program"
+              },
+              {
+                "kind": "account",
+                "path": "launch_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "temporary_wsol",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  101,
+                  103,
+                  97,
+                  99,
+                  121,
+                  95,
+                  115,
+                  119,
+                  97,
+                  112,
+                  95,
+                  119,
+                  115,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "room"
+              },
+              {
+                "kind": "account",
+                "path": "actor"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"
+        },
+        {
+          "name": "launch_mint"
+        },
+        {
+          "name": "wsol_mint",
+          "address": "So11111111111111111111111111111111111111112"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "raydium_program",
+          "address": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb"
+        },
+        {
+          "name": "raydium_authority"
+        },
+        {
+          "name": "legacy_config",
+          "address": "8Pg5wr9H5i2GKbiH8315UiM1W9LJQT2tNiuqBeaoGKjz"
+        },
+        {
+          "name": "legacy_pool",
+          "writable": true
+        },
+        {
+          "name": "legacy_launch_vault",
+          "writable": true
+        },
+        {
+          "name": "legacy_wsol_vault",
+          "writable": true
+        },
+        {
+          "name": "legacy_observation",
+          "writable": true
+        },
+        {
+          "name": "bridge_config",
+          "address": "5Gt9qrPJ6FVe9VHtwF2W2JrFR6p9jmx4DxBkgfPdaApk"
+        },
+        {
+          "name": "bridge_pool",
+          "writable": true
+        },
+        {
+          "name": "bridge_usdc_vault",
+          "writable": true
+        },
+        {
+          "name": "bridge_wsol_vault",
+          "writable": true
+        },
+        {
+          "name": "bridge_observation",
+          "writable": true
+        },
+        {
+          "name": "events",
+          "accounts": [
+            {
+              "name": "event_authority",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      95,
+                      95,
+                      101,
+                      118,
+                      101,
+                      110,
+                      116,
+                      95,
+                      97,
+                      117,
+                      116,
+                      104,
+                      111,
+                      114,
+                      105,
+                      116,
+                      121
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "program",
+              "address": "TWexqA2EZiSZEvu2vVdvmHnpew3Xx9wkjgLToBrooms"
+            }
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        },
+        {
+          "name": "is_buy",
+          "type": "bool"
         }
       ]
     },
@@ -26457,6 +28733,19 @@
       ]
     },
     {
+      "name": "LegacyCashSwapIntermediate",
+      "discriminator": [
+        5,
+        197,
+        29,
+        175,
+        144,
+        159,
+        123,
+        227
+      ]
+    },
+    {
       "name": "QuoteEscrowUpdated",
       "discriminator": [
         96,
@@ -26714,6 +29003,19 @@
         196,
         198,
         76
+      ]
+    },
+    {
+      "name": "QuoteVaultPresalePositionAdjusted",
+      "discriminator": [
+        222,
+        78,
+        104,
+        122,
+        47,
+        101,
+        27,
+        112
       ]
     },
     {
@@ -28081,6 +30383,26 @@
       }
     },
     {
+      "name": "LegacyCashSwapIntermediate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "room",
+            "type": "pubkey"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "gross_wsol",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "QuoteEscrow",
       "type": {
         "kind": "struct",
@@ -29442,6 +31764,58 @@
           },
           {
             "name": "reimbursement",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuoteVaultPresalePositionAdjusted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "presale",
+            "type": "pubkey"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "revision",
+            "type": "u64"
+          },
+          {
+            "name": "trade_id",
+            "type": "u64"
+          },
+          {
+            "name": "is_increase",
+            "type": "bool"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "principal_after",
+            "type": "u64"
+          },
+          {
+            "name": "platform_fee",
+            "type": "u64"
+          },
+          {
+            "name": "reimbursement",
+            "type": "u64"
+          },
+          {
+            "name": "credited_to_vault",
             "type": "u64"
           }
         ]
