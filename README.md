@@ -21,6 +21,8 @@ Each wallet or team vault can hold **at most one whole ticket per sale**. Everyo
 
 The creator chooses one of four prices and one of seven ticket counts. The table shows the funding goal for each of the 28 combinations. Fees are separate. The pool receives the remaining share of the token supply.
 
+Devnet also sells a $10.00 test ticket at the same 50–80 counts, for 35 combinations and goals from $500.00 to $800.00. It exists to test the whole path with little money, is available only on Devnet, and is removed before mainnet opens.
+
 | Tickets | Backer share | Pool share | $100.00 ticket | $250.00 ticket | $1,000.00 ticket | $2,500.00 ticket |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 50 | 50% | 50% | $5,000.00 | $12,500.00 | $50,000.00 | $125,000.00 |
